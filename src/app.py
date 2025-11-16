@@ -12,8 +12,11 @@ ret_df = pd.read_parquet("data/agg_daily_return.parquet")
 tickers = close_df["ticker"].dropna().unique()
 selected = st.sidebar.selectbox("Select Ticker", tickers)
 
-start = st.sidebar.date_input("Start Date")
-end = st.sidebar.date_input("End Date")
+min_date = close_df["trade_date"].min()
+max_date = close_df["trade_date"].max()
+
+start = st.sidebar.date_input("Start Date", value=min_date)
+end   = st.sidebar.date_input("End Date", value=max_date)
 
 # Filter logic for close price chart
 filtered_close = close_df[
@@ -31,10 +34,19 @@ filtered_return = ret_df[
 
 # Charts
 st.subheader("Daily Average Close Price")
-st.line_chart(filtered_close, x="trade_date", y="close_price")
+if not filtered_close.empty:
+    st.line_chart(filtered_close, x="trade_date", y="close_price")
+else:
+    st.write("No data available for this date range.")
 
 st.subheader("Daily Returns")
-st.line_chart(filtered_return, x="trade_date", y="daily_return")
+if not filtered_return.empty:
+    st.line_chart(filtered_return, x="trade_date", y="daily_return")
+else:
+    st.write("No returns data available.")
 
 st.subheader("Average Volume by Sector")
-st.bar_chart(vol_df, x="sector", y="volume")
+if not vol_df.empty:
+    st.bar_chart(vol_df, x="sector", y="volume")
+else:
+    st.write("No sector data available.")
